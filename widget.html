@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#080b16">
+<title>CA RankOS Widget</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#080b16;color:#e8ecf8;min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:16px;-webkit-font-smoothing:antialiased}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 30% 20%,rgba(124,106,255,.08) 0%,transparent 60%),radial-gradient(ellipse at 70% 80%,rgba(56,189,248,.06) 0%,transparent 50%);pointer-events:none}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+@keyframes pulse{0%,100%{opacity:.5}50%{opacity:1}}
+@keyframes countUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes ring{from{stroke-dashoffset:283}to{stroke-dashoffset:var(--target)}}
+@keyframes breathe{0%,100%{box-shadow:0 0 8px rgba(124,106,255,.15)}50%{box-shadow:0 0 20px rgba(124,106,255,.3)}}
+
+.widget-container{width:100%;max-width:380px;position:relative;z-index:1}
+
+/* ===== HEADER ===== */
+.w-header{text-align:center;margin-bottom:20px;animation:fadeUp .4s ease}
+.w-logo{display:inline-flex;align-items:center;gap:8px;margin-bottom:6px}
+.w-logo-icon{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#7c6aff,#38bdf8);display:flex;align-items:center;justify-content:center;font-size:.65rem;color:#fff;font-weight:700;box-shadow:0 2px 12px rgba(124,106,255,.35)}
+.w-logo-text{font-size:1.1rem;font-weight:800;letter-spacing:-.03em}
+.w-subtitle{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:#556080;text-transform:uppercase;letter-spacing:.08em}
+
+/* ===== MAIN RING ===== */
+.w-ring-card{background:rgba(17,22,40,.8);border:1px solid rgba(255,255,255,.06);border-radius:20px;padding:24px;text-align:center;margin-bottom:12px;backdrop-filter:blur(12px);animation:fadeUp .4s ease .1s both;position:relative;overflow:hidden}
+.w-ring-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,#7c6aff,#38bdf8)}
+.w-ring-wrap{position:relative;width:160px;height:160px;margin:0 auto 16px}
+.w-ring-wrap svg{transform:rotate(-90deg)}
+.w-ring-track{fill:none;stroke:rgba(255,255,255,.05);stroke-width:8}
+.w-ring-fill{fill:none;stroke:url(#grad);stroke-width:8;stroke-linecap:round;stroke-dasharray:440;stroke-dashoffset:440;animation:ring 1.5s ease .5s forwards}
+.w-ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.w-ring-val{font-size:2rem;font-weight:800;letter-spacing:-.03em;line-height:1}
+.w-ring-label{font-family:'IBM Plex Mono',monospace;font-size:.55rem;color:#556080;text-transform:uppercase;letter-spacing:.06em;margin-top:2px}
+.w-ring-title{font-size:.85rem;font-weight:700;letter-spacing:-.01em}
+.w-ring-sub{font-family:'IBM Plex Mono',monospace;font-size:.62rem;color:#8a94b8;margin-top:3px}
+
+/* ===== STAT CARDS ===== */
+.w-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.w-stat{background:rgba(17,22,40,.8);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px;backdrop-filter:blur(12px);animation:fadeUp .4s ease both;position:relative;overflow:hidden}
+.w-stat::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;opacity:.6}
+.w-stat.purple::before{background:linear-gradient(90deg,#7c6aff,#38bdf8)}.w-stat.green::before{background:#34d399}.w-stat.amber::before{background:#fbbf24}.w-stat.rose::before{background:#fb7185}.w-stat.cyan::before{background:#38bdf8}.w-stat.teal::before{background:#2dd4bf}
+.w-stat-icon{width:28px;height:28px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:.75rem;margin-bottom:8px}
+.w-stat-icon.purple{background:rgba(124,106,255,.12);color:#7c6aff}.w-stat-icon.green{background:rgba(52,211,153,.12);color:#34d399}.w-stat-icon.amber{background:rgba(251,191,36,.12);color:#fbbf24}.w-stat-icon.rose{background:rgba(251,113,133,.12);color:#fb7185}.w-stat-icon.cyan{background:rgba(56,189,248,.12);color:#38bdf8}.w-stat-icon.teal{background:rgba(45,212,191,.12);color:#2dd4bf}
+.w-stat-val{font-size:1.15rem;font-weight:800;letter-spacing:-.02em;line-height:1}
+.w-stat-label{font-family:'IBM Plex Mono',monospace;font-size:.52rem;color:#556080;text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+
+/* ===== SUBJECT PROGRESS ===== */
+.w-subjects{background:rgba(17,22,40,.8);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px;backdrop-filter:blur(12px);animation:fadeUp .4s ease .5s both;margin-bottom:12px}
+.w-sub-title{font-size:.72rem;font-weight:700;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between}
+.w-sub-title span{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:#8a94b8}
+.w-sub-row{display:flex;align-items:center;gap:8px;margin-bottom:6px}
+.w-sub-row:last-child{margin-bottom:0}
+.w-sub-icon{font-size:.8rem;width:20px;text-align:center}
+.w-sub-name{font-size:.65rem;font-weight:600;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.w-sub-bar{width:60px;height:4px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;flex-shrink:0}
+.w-sub-bar-f{height:100%;border-radius:2px;transition:width .6s ease}
+.w-sub-pct{font-family:'IBM Plex Mono',monospace;font-size:.58rem;font-weight:600;width:30px;text-align:right;flex-shrink:0}
+
+/* ===== COUNTDOWN ===== */
+.w-countdown{background:rgba(17,22,40,.8);border:1px solid rgba(255,255,255,.06);border-radius:16px;padding:14px 16px;backdrop-filter:blur(12px);animation:fadeUp .4s ease .6s both;display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.w-cd-left{display:flex;align-items:center;gap:10px}
+.w-cd-icon{width:36px;height:36px;border-radius:10px;background:rgba(251,191,36,.12);color:#fbbf24;display:flex;align-items:center;justify-content:center;font-size:1rem}
+.w-cd-val{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;line-height:1}
+.w-cd-label{font-family:'IBM Plex Mono',monospace;font-size:.52rem;color:#556080;text-transform:uppercase;margin-top:2px}
+.w-cd-right{text-align:right}
+.w-cd-date{font-size:.72rem;font-weight:600}
+.w-cd-sub{font-family:'IBM Plex Mono',monospace;font-size:.55rem;color:#8a94b8}
+
+/* ===== OPEN APP BUTTON ===== */
+.w-open{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:12px;border-radius:14px;background:linear-gradient(135deg,#7c6aff,#6554e0);color:#fff;font-family:'Plus Jakarta Sans',sans-serif;font-size:.82rem;font-weight:700;border:none;cursor:pointer;transition:all .2s;animation:fadeUp .4s ease .7s both;letter-spacing:-.01em}
+.w-open:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(124,106,255,.35)}
+.w-open:active{transform:translateY(0)}
+
+/* ===== REFRESH ===== */
+.w-refresh{text-align:center;margin-top:12px;animation:fadeUp .4s ease .8s both}
+.w-refresh-btn{font-family:'IBM Plex Mono',monospace;font-size:.58rem;color:#556080;background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;transition:all .2s}
+.w-refresh-btn:hover{color:#7c6aff;background:rgba(124,106,255,.08)}
+.w-refresh-time{font-family:'IBM Plex Mono',monospace;font-size:.52rem;color:#363f5a;margin-top:2px}
+</style>
+</head>
+<body>
+<div class="widget-container">
+
+<div class="w-header">
+<div class="w-logo"><div class="w-logo-icon">CA</div><div class="w-logo-text">CA RankOS</div></div>
+<div class="w-subtitle">Rank One Widget</div>
+</div>
+
+<div class="w-ring-card">
+<div class="w-ring-wrap">
+<svg viewBox="0 0 160 160" width="160" height="160">
+<defs><linearGradient id="grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#7c6aff"/><stop offset="100%" stop-color="#38bdf8"/></linearGradient></defs>
+<circle class="w-ring-track" cx="80" cy="80" r="70"/>
+<circle class="w-ring-fill" id="ringFill" cx="80" cy="80" r="70"/>
+</svg>
+<div class="w-ring-center">
+<div class="w-ring-val" id="wRankReady">--%</div>
+<div class="w-ring-label">Rank Ready</div>
+</div>
+</div>
+<div class="w-ring-title" id="wGreeting">Loading&hellip;</div>
+<div class="w-ring-sub" id="wProgress">Calculating&hellip;</div>
+</div>
+
+<div class="w-stats">
+<div class="w-stat purple" style="animation-delay:.2s"><div class="w-stat-icon purple">&#9201;</div><div class="w-stat-val" id="wToday">0.0h</div><div class="w-stat-label">Today</div></div>
+<div class="w-stat green" style="animation-delay:.25s"><div class="w-stat-icon green">&#128293;</div><div class="w-stat-val" id="wStreak">0d</div><div class="w-stat-label">Streak</div></div>
+<div class="w-stat amber" style="animation-delay:.3s"><div class="w-stat-icon amber">&#128200;</div><div class="w-stat-val" id="wWeek">0.0h</div><div class="w-stat-label">This Week</div></div>
+<div class="w-stat cyan" style="animation-delay:.35s"><div class="w-stat-icon cyan">&#9678;</div><div class="w-stat-val" id="wMockAvg">0%</div><div class="w-stat-label">Mock Avg</div></div>
+</div>
+
+<div class="w-countdown">
+<div class="w-cd-left"><div class="w-cd-icon">&#128197;</div><div><div class="w-cd-val" id="wDaysLeft">--</div><div class="w-cd-label">Days Left</div></div></div>
+<div class="w-cd-right"><div class="w-cd-date" id="wExamDate">--</div><div class="w-cd-sub">CA Final Exam</div></div>
+</div>
+
+<div class="w-subjects">
+<div class="w-sub-title">Subject Progress <span id="wSubAvg">0%</span></div>
+<div id="wSubList"></div>
+</div>
+
+<button class="w-open" onclick="openApp()">&#9670; Open CA RankOS</button>
+
+<div class="w-refresh">
+<button class="w-refresh-btn" onclick="loadData()">&#8635; Refresh Data</button>
+<div class="w-refresh-time" id="wRefreshTime"></div>
+</div>
+
+</div>
+
+<script>
+const SUBS=[
+{code:'AFR',icon:'\u{1F4CA}',color:'#7c6aff'},
+{code:'AFM',icon:'\u{1F4B9}',color:'#f472b6'},
+{code:'Costing',icon:'\u2699',color:'#34d399'},
+{code:'Tax',icon:'\u{1F3DB}',color:'#fbbf24'},
+{code:'Law',icon:'\u2696',color:'#fb7185'},
+{code:'Audit',icon:'\u{1F50D}',color:'#38bdf8'},
+{code:'SM',icon:'\u{1F3AF}',color:'#a78bfa'},
+{code:'MICS',icon:'\u{1F4BB}',color:'#2dd4bf'}
+];
+
+function loadData(){
+let S;
+try{const d=localStorage.ca_rankos_r5;if(d)S=JSON.parse(d);else{document.getElementById('wGreeting').textContent='Open the app first';return}}catch(e){return}
+
+const today=new Date().toISOString().split('T')[0];
+const examDate=S.examDate||'2026-09-01';
+const daysLeft=Math.max(0,Math.ceil((new Date(examDate)-new Date())/86400000));
+
+// Today hours
+const todayHrs=S.logs.filter(l=>l.date===today).reduce((a,c)=>a+c.hrs,0);
+// Week hours
+const weekStart=new Date(Date.now()-7*86400000).toISOString().split('T')[0];
+const weekHrs=S.logs.filter(l=>l.date>=weekStart).reduce((a,c)=>a+c.hrs,0);
+// Streak
+const dates=[...new Set(S.logs.map(l=>l.date))].sort().reverse();
+let streak=0;
+for(let i=0;i<365;i++){const d=new Date(Date.now()-i*86400000).toISOString().split('T')[0];if(dates.includes(d))streak++;else if(i>0)break}
+// Mock avg
+const mocks=S.mocks||[];
+const mockAvg=mocks.length?Math.round(mocks.reduce((a,c)=>a+c.pct,0)/mocks.length):0;
+// Completion
+function subComp(id){const ch=S.subs[id]?.chs||[];if(!ch.length)return 0;return Math.round(ch.reduce((a,c)=>a+(c.done?100:(c.lec*.6+c.prac*.4)),0)/ch.length)}
+const subs=['afr','afm','cost','tax','law','audit','sm','mics'];
+const completions=subs.map(id=>subComp(id));
+const avgComp=Math.round(completions.reduce((a,c)=>a+c,0)/completions.length);
+// Rank readiness
+const tf=Math.min(100,Math.round((1-Math.max(0,daysLeft-30)/365)*100));
+const rankReady=Math.round(avgComp*.35+mockAvg*.35+tf*.15+Math.min(streak,30)*.15);
+
+// Update DOM
+document.getElementById('wRankReady').textContent=rankReady+'%';
+document.getElementById('wToday').textContent=todayHrs.toFixed(1)+'h';
+document.getElementById('wStreak').textContent=streak+'d';
+document.getElementById('wWeek').textContent=weekHrs.toFixed(1)+'h';
+document.getElementById('wMockAvg').textContent=mockAvg+'%';
+document.getElementById('wDaysLeft').textContent=daysLeft;
+document.getElementById('wExamDate').textContent=new Date(examDate).toLocaleDateString('en-IN',{month:'short',day:'numeric',year:'numeric'});
+document.getElementById('wSubAvg').textContent=avgComp+'%';
+
+// Greeting
+const h=new Date().getHours();
+const greet=h<5?'Late night study':h<12?'Good morning':h<17?'Good afternoon':h<21?'Good evening':'Night owl mode';
+document.getElementById('wGreeting').textContent=greet;
+document.getElementById('wProgress').textContent=avgComp+'% syllabus complete \u00B7 '+daysLeft+' days to exam';
+
+// Ring animation
+const circumference=2*Math.PI*70;
+const offset=circumference-(rankReady/100)*circumference;
+const ring=document.getElementById('ringFill');
+ring.style.strokeDasharray=circumference;
+ring.style.setProperty('--target',offset);
+ring.style.strokeDashoffset=circumference;
+ring.style.animation='none';
+ring.offsetHeight;
+ring.style.animation='ring 1.5s ease .3s forwards';
+
+// Subject list
+const subList=document.getElementById('wSubList');
+subList.innerHTML=SUBS.map((s,i)=>{
+const pct=completions[i];
+return`<div class="w-sub-row"><div class="w-sub-icon">${s.icon}</div><div class="w-sub-name">${s.code}</div><div class="w-sub-bar"><div class="w-sub-bar-f" style="width:${pct}%;background:${s.color}"></div></div><div class="w-sub-pct" style="color:${s.color}">${pct}%</div></div>`;
+}).join('');
+
+document.getElementById('wRefreshTime').textContent='Updated '+new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+}
+
+function openApp(){
+window.location.href='./index.html';
+}
+
+loadData();
+setInterval(loadData,30000);
+</script>
+</body>
+</html>
